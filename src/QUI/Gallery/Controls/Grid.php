@@ -90,10 +90,14 @@ class Grid extends QUI\Control
             $max = 9;
         }
 
-        $images = $Folder->getImages([
-            'limit' => $start . ',' . $max,
-            'order' => $order
-        ]);
+        $images = [];
+
+        if (method_exists($Folder, 'getImages')) {
+            $images = $Folder->getImages([
+                'limit' => $start . ',' . $max,
+                'order' => $order
+            ]);
+        }
 
         // completeList is used to navigate in popup per JavaScript (next / prev image)
         $completeList = $images;
