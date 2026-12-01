@@ -669,7 +669,7 @@ define('package/quiqqer/gallery/bin/controls/Slider', [
 
             this.$Title.innerHTML =
                 '<div class="quiqqer-gallery-slider-title-header">' + title + '</div>' +
-                '<div class="quiqqer-gallery-slider-title-text">' + text + '</div>';
+                '<div class="quiqqer-gallery-slider-title-text default-content">' + text + '</div>';
 
             const Temp = this.$Title.cloneNode(true);
             this.$Title.parentNode.appendChild(Temp);
