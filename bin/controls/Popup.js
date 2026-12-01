@@ -414,7 +414,7 @@ define('package/quiqqer/gallery/bin/controls/Popup', [
                     '<div class="qui-gallery-popup-image-preview-header">' +
                     title +
                     '</div>' +
-                    '<div class="qui-gallery-popup-image-preview-text">' +
+                    '<div class="qui-gallery-popup-image-preview-text default-content">' +
                     short +
                     '</div>';
 
