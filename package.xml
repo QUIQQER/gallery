@@ -9,6 +9,14 @@
         </description>
 
         <capabilities schemaVersion="1">
+            <capability id="media.image-gallery">
+                <title>Photo galleries</title>
+                <description>
+                    Displays a photo gallery from a media folder as an image grid, a slider or a slideshow
+                    with transition effects. Use a gallery page or embed a gallery brick in existing content.
+                </description>
+            </capability>
+
             <capability id="media.image-zoom">
                 <title>Click-to-enlarge images</title>
                 <description>
