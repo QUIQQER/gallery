@@ -8,6 +8,17 @@
             <locale group="quiqqer/gallery" var="package.description"/>
         </description>
 
+        <capabilities schemaVersion="1">
+            <capability id="media.image-zoom">
+                <title>Click-to-enlarge images</title>
+                <description>
+                    Opens an inline image in a lightbox when its img element has data-zoom="1".
+                    The zoom uses data-src when present, otherwise src. For a thumbnail, set data-src
+                    to the larger version of the same image.
+                </description>
+            </capability>
+        </capabilities>
+
         <image src="URL_OPT_DIR/quiqqer/gallery/bin/images/Logo.jpg"/>
 
         <preview>
