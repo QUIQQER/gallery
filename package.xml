@@ -14,7 +14,12 @@
                 <description>
                     Displays a photo gallery from a media folder as an image grid, a slider or a slideshow
                     with transition effects. Use a gallery page or embed a gallery brick in existing content.
+                    For example, embed an image grid in an event recap to show photos from the conference.
                 </description>
+                <useCases>
+                    <useCase>event-photo-gallery</useCase>
+                    <useCase>project-portfolio</useCase>
+                </useCases>
             </capability>
 
             <capability id="media.image-zoom">
@@ -23,7 +28,12 @@
                     Opens an inline image in a lightbox when its img element has data-zoom="1".
                     The zoom uses data-src when present, otherwise src. For a thumbnail, set data-src
                     to the larger version of the same image.
+                    For example, readers can click a screenshot in an article to read small interface labels.
                 </description>
+                <useCases>
+                    <useCase>enlarge-article-images</useCase>
+                    <useCase>inspect-screenshot-details</useCase>
+                </useCases>
             </capability>
         </capabilities>
 
