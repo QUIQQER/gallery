@@ -7,12 +7,13 @@ define('package/quiqqer/gallery/bin/controls/Popup', [
     'qui/QUI',
     'qui/controls/windows/Popup',
     'qui/utils/Math',
+    'Locale',
     URL_OPT_DIR + 'bin/quiqqer-asset/hammerjs/hammerjs/hammer.min.js',
 
     'text!package/quiqqer/gallery/bin/controls/Popup.html',
     'css!package/quiqqer/gallery/bin/controls/Popup.css'
 
-], function (QUI, QUIWin, QUIMath, Hammer, template) {
+], function (QUI, QUIWin, QUIMath, QUILocale, Hammer, template) {
     "use strict";
 
     return new Class({
@@ -273,15 +274,12 @@ define('package/quiqqer/gallery/bin/controls/Popup', [
             }
 
             if (this.$Image) {
-                this.$Image.remove();
+                (this.$Image.closest('picture') || this.$Image).remove();
+                this.$Image = null;
             }
 
             if (this.$Stats) {
                 this.$Stats.remove();
-            }
-
-            if (this.$Image) {
-                this.$Image.remove();
             }
 
             if (this.$Prev) {
@@ -326,12 +324,17 @@ define('package/quiqqer/gallery/bin/controls/Popup', [
             }
 
             if (this.$Image) {
-                moofx(this.$Image).animate({
+                const previousImage = this.$Image;
+                moofx(previousImage).animate({
                     opacity: 0
                 }, {
                     duration: 200,
                     callback: () => {
-                        this.$Image.remove();
+                        if (this.$Image !== previousImage || this.__$current !== sourceOrIndex) {
+                            return;
+                        }
+
+                        (previousImage.closest('picture') || previousImage).remove();
                         this.$Image = null;
                         this.showImage(sourceOrIndex);
                     }
@@ -363,11 +366,31 @@ define('package/quiqqer/gallery/bin/controls/Popup', [
                 src = srcParts.join('.') + '__' + maxWidth + '.' + ending;
             }
 
-            require(['image!' + src], (Image) => {
+            const image = document.createElement('img');
+            image.className = 'qui-gallery-popup-image-preview';
+            image.alt = imageData.alt || '';
+            image.dataset.src = originalSource;
+            image.style.opacity = 0;
+            this.$Image = image;
+            this.$currentImageIndex = imageData.index;
+            this.$ButtonText.innerHTML =
+                '<div class="qui-gallery-popup-image-preview-header">' +
+                title +
+                '</div>' +
+                '<div class="qui-gallery-popup-image-preview-text default-content">' +
+                short +
+                '</div>';
+            this.$Stats.textContent = childIndex + ' von ' + childLength; // #locale
+
+            image.addEventListener('load', () => {
+                if (this.$Image !== image || this.__$current !== sourceOrIndex) {
+                    return;
+                }
+
                 let pc;
 
-                let height = Image.height;
-                let width = Image.width;
+                let height = image.naturalHeight;
+                let width = image.naturalWidth;
                 const docSize = QUI.getWindowSize();
 
                 let docWidth = docSize.x - 100;
@@ -412,15 +435,6 @@ define('package/quiqqer/gallery/bin/controls/Popup', [
                     }
                 }
 
-                // button resize
-                this.$ButtonText.innerHTML =
-                    '<div class="qui-gallery-popup-image-preview-header">' +
-                    title +
-                    '</div>' +
-                    '<div class="qui-gallery-popup-image-preview-text default-content">' +
-                    short +
-                    '</div>';
-
                 // get dimensions
                 const Temp = this.$ButtonText.cloneNode(true);
                 this.$ButtonText.parentNode.appendChild(Temp);
@@ -447,24 +461,17 @@ define('package/quiqqer/gallery/bin/controls/Popup', [
                     });
                 }
 
-                this.$Stats.innerHTML = childIndex + ' von ' + childLength; // #locale
-
                 this.resize(false, () => {
-                    this.getContent().innerHTML = '';
+                    if (this.$Image !== image || this.__$current !== sourceOrIndex) {
+                        return;
+                    }
+
                     this.getContent().setStyles({
                         height: '100%',
                         overflow: 'hidden'
                     });
 
                     const cs = this.getContent().getComputedSize();
-
-                    this.$Image = document.createElement('img');
-                    this.$Image.className = 'qui-gallery-popup-image-preview';
-                    this.$Image.src = src;
-                    this.$Image.setAttribute('data-src', originalSource);
-                    this.$currentImageIndex = imageData.index;
-                    this.$Image.style.opacity = 0;
-                    this.getContent().appendChild(this.$Image);
 
                     if (this.$__mobile) {
                         let imageTop = (docHeight - height - cs['padding-top'] - cs['padding-bottom']) / 2;
@@ -488,7 +495,44 @@ define('package/quiqqer/gallery/bin/controls/Popup', [
                     this.__$current = false;
                     this.Loader.hide();
                 });
+            }, {once: true});
+
+            const content = this.getContent();
+            let webpSource;
+            if (imageData.webp) {
+                const picture = document.createElement('picture');
+                picture.style.display = 'contents';
+                webpSource = document.createElement('source');
+                webpSource.type = 'image/webp';
+                webpSource.srcset = imageData.webp.src;
+                webpSource.media = imageData.webp.media;
+                picture.append(webpSource, image);
+                content.replaceChildren(picture);
+            } else {
+                content.replaceChildren(image);
+            }
+
+            image.addEventListener('error', () => {
+                if (this.$Image !== image || this.__$current !== sourceOrIndex) {
+                    return;
+                }
+
+                if (webpSource && image.currentSrc !== image.src) {
+                    webpSource.remove();
+                    webpSource = null;
+                    return;
+                }
+
+                const message = document.createElement('p');
+                message.className = 'content-message-error qui-gallery-popup-image-error';
+                message.setAttribute('role', 'status');
+                message.textContent = QUILocale.get('quiqqer/gallery', 'popup.imageLoadError');
+                content.replaceChildren(message);
+                this.$Image = message;
+                this.__$current = false;
+                this.Loader.hide();
             });
+            image.src = src;
         },
 
         /**

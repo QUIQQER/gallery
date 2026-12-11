@@ -433,6 +433,9 @@
             <locale name="quiqqer/gallery:types/gallery-component.title" context="administration">
 <it><![CDATA[QUIQQER - Tipo di galleria: "Effetti"]]></it>
             </locale>
+            <locale name="popup.imageLoadError" datatype="js" context="frontend">
+<it><![CDATA[Impossibile caricare l’immagine.]]></it>
+            </locale>
             <locale name="quiqqer.gallery.slider.noImages" context="frontend">
 <it><![CDATA[A questo slider non sono assegnate immagini.]]></it>
             </locale>

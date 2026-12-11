@@ -433,6 +433,9 @@
             <locale name="quiqqer/gallery:types/gallery-component.title" context="administration">
 <es><![CDATA[QUIQQER - Tipo de galería: "Efectos"]]></es>
             </locale>
+            <locale name="popup.imageLoadError" datatype="js" context="frontend">
+<es><![CDATA[No se pudo cargar la imagen.]]></es>
+            </locale>
             <locale name="quiqqer.gallery.slider.noImages" context="frontend">
 <es><![CDATA[Este deslizador no tiene imágenes asignadas.]]></es>
             </locale>

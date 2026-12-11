@@ -437,6 +437,9 @@
             <locale name="quiqqer/gallery:types/gallery-component.title" context="administration">
 <pl><![CDATA[QUIQQER - Galeria: "efekty"]]></pl>
             </locale>
+            <locale name="popup.imageLoadError" datatype="js" context="frontend">
+<pl><![CDATA[Nie udało się wczytać obrazu.]]></pl>
+            </locale>
             <locale name="quiqqer.gallery.slider.noImages" context="frontend">
 <pl><![CDATA[Do tego slajdera nie przypisano żadnych obrazów.]]></pl>
             </locale>
