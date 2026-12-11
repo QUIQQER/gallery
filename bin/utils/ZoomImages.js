@@ -43,6 +43,13 @@ define('package/quiqqer/gallery/bin/utils/ZoomImages', function () {
         return getAttribute(image, "data-src") || getAttribute(image, "src") || "";
     };
 
+    // The popup expects HTML, while zoom attributes contain plain text.
+    const getCaptionHtml = (image, attribute) => {
+        const caption = document.createElement("span");
+        caption.textContent = getAttribute(image, attribute) || "";
+        return caption.innerHTML;
+    };
+
     const getZoomImages = (parent) => {
         if (!parent) {
             return [];
@@ -100,8 +107,8 @@ define('package/quiqqer/gallery/bin/utils/ZoomImages', function () {
 
                 return {
                     src: getImageSource(image),
-                    title: getAttribute(image, "title") || "",
-                    short: ""
+                    title: getCaptionHtml(image, "title"),
+                    short: getCaptionHtml(image, "data-zoom-description")
                 };
             });
 

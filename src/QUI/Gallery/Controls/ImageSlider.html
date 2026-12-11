@@ -20,8 +20,10 @@
             {assign var=src value={image image=$Image onlysrc=true}}
             <li class="quiqqer-gallery-imageSlider-child">
                 <article class="quiqqer-gallery-imageSlider-child-display">
-                    <a href="{$src}" title="{$Image->getTitle()}|escape:'html'}">
-                        {image image=$Image height=600 data-zoom="1" data-src="$src"}
+                    {assign var=title value=$Image->getTitle()|escape:'html'}
+                    <a href="{$src|escape:'html'}" title="{$title}">
+                        {image image=$Image height=600 title=$title data-zoom="1" data-src=$src|escape:'html'
+                               data-zoom-description=$Image->getShort()|strip_tags|unescape:'htmlall'|trim|escape:'html'}
                     </a>
                 </article>
             </li>
