@@ -398,9 +398,11 @@
                     <locale group="quiqqer/gallery"
                             var="quiqqer.gridAdvanced.settings.variableColumnCount"
                     />
-                    <locale group="quiqqer/gallery"
-                            var="quiqqer.gridAdvanced.settings.variableColumnCount.desc"
-                    />
+                    <description>
+                        <locale group="quiqqer/gallery"
+                                var="quiqqer.gridAdvanced.settings.variableColumnCount.desc"
+                        />
+                    </description>
                 </setting>
                 <setting name="minWidth" type="number" min="10" max="1000">
                     <locale group="quiqqer/gallery"
@@ -417,16 +419,31 @@
                     <locale group="quiqqer/gallery"
                             var="quiqqer.gridAdvanced.settings.scaleImageOnHover"
                     />
+                    <description>
+                        <locale group="quiqqer/gallery"
+                                var="quiqqer.gridAdvanced.settings.scaleImageOnHover.desc"
+                        />
+                    </description>
                 </setting>
                 <setting name="darkenImageOnHover" type="checkbox">
                     <locale group="quiqqer/gallery"
                             var="quiqqer.gridAdvanced.settings.darkenImageOnHover"
                     />
+                    <description>
+                        <locale group="quiqqer/gallery"
+                                var="quiqqer.gridAdvanced.settings.darkenImageOnHover.desc"
+                        />
+                    </description>
                 </setting>
                 <setting name="iconOnHover" type="checkbox">
                     <locale group="quiqqer/gallery"
                             var="quiqqer.gridAdvanced.settings.iconOnHover"
                     />
+                    <description>
+                        <locale group="quiqqer/gallery"
+                                var="quiqqer.gridAdvanced.settings.iconOnHover.desc"
+                        />
+                    </description>
                 </setting>
             </settings>
         </brick>
