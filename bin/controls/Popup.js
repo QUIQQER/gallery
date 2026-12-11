@@ -254,7 +254,7 @@ define('package/quiqqer/gallery/bin/controls/Popup', [
             window.addEventListener('keyup', this.$keyup);
             window.addEventListener('popstate', this.$onPopState);
 
-            if (!this.__$current) {
+            if (this.__$current === false) {
                 this.showFirstImage();
             } else {
                 this.showImage(this.__$current);
@@ -315,10 +315,10 @@ define('package/quiqqer/gallery/bin/controls/Popup', [
         /**
          * Show a specific image
          *
-         * @param {String} src - Source of the image
+         * @param {String|number} sourceOrIndex - Image URL or position in the gallery
          */
-        showImage: function (src) {
-            this.__$current = src;
+        showImage: function (sourceOrIndex) {
+            this.__$current = sourceOrIndex;
 
             if (this.$isOpen === false) {
                 this.open();
@@ -333,7 +333,7 @@ define('package/quiqqer/gallery/bin/controls/Popup', [
                     callback: () => {
                         this.$Image.remove();
                         this.$Image = null;
-                        this.showImage(src);
+                        this.showImage(sourceOrIndex);
                     }
                 });
 
@@ -342,16 +342,19 @@ define('package/quiqqer/gallery/bin/controls/Popup', [
 
             this.Loader.show();
 
-            const imageData = this.$getImageData(src);
+            const imageData = this.$getImageData(sourceOrIndex);
 
             const title = imageData.title;
             const short = imageData.short;
-            const childIndex = imageData.index + 1;
+            const childIndex = Math.max(0, imageData.index) + 1;
             const childLength = this.getAttribute('images').length;
 
-            const originalSource = src;
+            const originalSource = imageData.src;
+            let src = originalSource;
 
-            if (src.indexOf('__') === -1) {
+            if (imageData.zoomSrc) {
+                src = imageData.zoomSrc;
+            } else if (src.indexOf('__') === -1) {
                 const srcParts = src.split('.');
                 const ending = srcParts.pop();
                 const maxWidth = Math.round(QUI.getWindowSize().x);
@@ -459,6 +462,7 @@ define('package/quiqqer/gallery/bin/controls/Popup', [
                     this.$Image.className = 'qui-gallery-popup-image-preview';
                     this.$Image.src = src;
                     this.$Image.setAttribute('data-src', originalSource);
+                    this.$currentImageIndex = imageData.index;
                     this.$Image.style.opacity = 0;
                     this.getContent().appendChild(this.$Image);
 
@@ -496,23 +500,9 @@ define('package/quiqqer/gallery/bin/controls/Popup', [
                 return;
             }
 
-            let currentSrc = this.$Image.get('data-src');
-            const images = this.getAttribute('images');
-            let currentIndex = -1;
-
-            if (currentSrc.match(window.location.host)) {
-                currentSrc = currentSrc.split(window.location.host)[1];
-            }
-
-            for (let i = 0; i < images.length; i++) {
-                if (images[i].src === currentSrc) {
-                    currentIndex = i;
-                    break;
-                }
-            }
-
-            if (currentIndex !== -1 && typeof images[currentIndex + 1] !== 'undefined') {
-                this.showImage(images[currentIndex + 1].src);
+            const nextIndex = this.$currentImageIndex + 1;
+            if (nextIndex < this.getAttribute('images').length) {
+                this.showImage(nextIndex);
                 return;
             }
 
@@ -528,23 +518,8 @@ define('package/quiqqer/gallery/bin/controls/Popup', [
                 return;
             }
 
-            let currentSrc = this.$Image.get('data-src');
-            const images = this.getAttribute('images');
-            let currentIndex = -1;
-
-            if (currentSrc.match(window.location.host)) {
-                currentSrc = currentSrc.split(window.location.host)[1];
-            }
-
-            for (let i = 0; i < images.length; i++) {
-                if (images[i].src === currentSrc) {
-                    currentIndex = i;
-                    break;
-                }
-            }
-
-            if (currentIndex > 0) {
-                this.showImage(images[currentIndex - 1].src);
+            if (this.$currentImageIndex > 0) {
+                this.showImage(this.$currentImageIndex - 1);
                 return;
             }
 
@@ -557,8 +532,8 @@ define('package/quiqqer/gallery/bin/controls/Popup', [
         showFirstImage: function () {
             const images = this.getAttribute('images');
 
-            if (Array.isArray(images)) {
-                this.showImage(images[0].src);
+            if (Array.isArray(images) && images.length) {
+                this.showImage(0);
             }
         },
 
@@ -568,37 +543,33 @@ define('package/quiqqer/gallery/bin/controls/Popup', [
         showLastImage: function () {
             const images = this.getAttribute('images');
 
-            if (Array.isArray(images)) {
-                this.showImage(images[images.length - 1].src);
+            if (Array.isArray(images) && images.length) {
+                this.showImage(images.length - 1);
             }
         },
 
         /**
          * return the image data entry
          *
-         * @param {String} src - Source of the image
+         * @param {String|number} sourceOrIndex - Image URL or position in the gallery
          * @return {Object}
          */
-        $getImageData: function (src) {
+        $getImageData: function (sourceOrIndex) {
             const images = this.getAttribute('images');
-
-            if (src.match(window.location.host)) {
-                src = src.split(window.location.host)[1];
+            if (typeof sourceOrIndex === 'number') {
+                return { ...images[sourceOrIndex], index: sourceOrIndex };
             }
 
-            for (let i = 0, len = images.length; i < len; i++) {
-                if (images[i].src === src) {
-                    images[i].index = i;
-                    return images[i];
-                }
+            const src = sourceOrIndex.startsWith(window.location.origin + '/')
+                ? sourceOrIndex.slice(window.location.origin.length)
+                : sourceOrIndex;
+            const index = images.findIndex(image => image.src === sourceOrIndex || image.src === src);
+
+            if (index >= 0) {
+                return { ...images[index], index };
             }
 
-            return {
-                src: src,
-                title: '',
-                short: '',
-                index: 0
-            };
+            return { src: sourceOrIndex, title: '', short: '', index: -1 };
         },
 
         /**

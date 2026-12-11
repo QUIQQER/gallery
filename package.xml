@@ -26,8 +26,8 @@
                 <title>Click-to-enlarge images</title>
                 <description>
                     Opens an inline image in a lightbox when its img element has data-zoom="1".
-                    The zoom uses data-src when present, otherwise src. For a thumbnail, set data-src
-                    to the larger version of the same image.
+                    Set data-src to choose the zoom image explicitly. For public QUIQQER media
+                    thumbnails, Gallery automatically uses the largest permitted image size.
                     For example, readers can click a screenshot in an article to read small interface labels.
                 </description>
                 <useCases>

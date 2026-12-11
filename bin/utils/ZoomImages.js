@@ -4,7 +4,7 @@
 define('package/quiqqer/gallery/bin/utils/ZoomImages', function () {
     "use strict";
 
-    const imageList = {};
+    const galleryEntries = new WeakMap();
     let galleryCounter = 0;
 
     const createGalleryId = () => {
@@ -96,23 +96,24 @@ define('package/quiqqer/gallery/bin/utils/ZoomImages', function () {
             }
 
             const galleryId = createGalleryId();
-            const imageData = images.map((image) => {
+            const imageData = [];
+            images.forEach((image, index) => {
                 image.style.cursor = "pointer";
                 setAttribute(image, "data-gallery-id", galleryId);
+                galleryEntries.set(image, {images: imageData, current: index});
 
                 image.addEventListener("click", (event) => {
                     stopEvent(event);
                     api.imageClick(image);
                 });
 
-                return {
+                imageData.push({
                     src: getImageSource(image),
+                    zoomSrc: getAttribute(image, "data-src") ? null : getAttribute(image, "data-zoom-src"),
                     title: getCaptionHtml(image, "title"),
                     short: getCaptionHtml(image, "data-zoom-description")
-                };
+                });
             });
-
-            imageList[galleryId] = imageData;
         },
 
         /**
@@ -121,9 +122,9 @@ define('package/quiqqer/gallery/bin/utils/ZoomImages', function () {
          * @param {HTMLElement} image
          */
         imageClick(image) {
-            const galleryId = getAttribute(image, "data-gallery-id");
+            const entry = galleryEntries.get(image);
 
-            if (!galleryId || typeof imageList[galleryId] === "undefined") {
+            if (!entry) {
                 return;
             }
 
@@ -131,8 +132,8 @@ define('package/quiqqer/gallery/bin/utils/ZoomImages', function () {
                 'package/quiqqer/gallery/bin/controls/Popup'
             ], function (ImagePopup) {
                 new ImagePopup({
-                    images: imageList[galleryId],
-                    current: getImageSource(image)
+                    images: entry.images,
+                    current: entry.current
                 }).open();
             });
         }
