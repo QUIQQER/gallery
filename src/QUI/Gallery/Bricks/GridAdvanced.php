@@ -66,6 +66,7 @@ class GridAdvanced extends QUI\Control
 
         switch ($this->getAttribute('order')) {
             case 'random':
+            case 'mediaFolder':
             case 'title DESC':
             case 'title ASC':
             case 'name DESC':

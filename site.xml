@@ -15,7 +15,7 @@
                 <attributes>
                     <attribute default="/">quiqqer.settings.gallery.folderId</attribute>
                     <attribute default="component-forwardPulse">quiqqer.settings.gallery.type</attribute>
-                    <attribute default="e_date DESC">quiqqer.settings.gallery.sort</attribute>
+                    <attribute default="mediaFolder">quiqqer.settings.gallery.sort</attribute>
                 </attributes>
 
                 <!-- list settings -->
@@ -72,6 +72,9 @@
                                 <text>
                                     <locale group="quiqqer/gallery" var="quiqqer.gallery.settings.sort"/>
                                 </text>
+                                <option value="mediaFolder">
+                                    <locale group="quiqqer/gallery" var="quiqqer.gallery.settings.sort.mediaFolder"/>
+                                </option>
                                 <option value="title DESC">
                                     <locale group="quiqqer/gallery" var="quiqqer.gallery.settings.sort.titleDESC"/>
                                 </option>
@@ -121,7 +124,7 @@
                     <attribute>quiqqer.settings.gallery.folderId</attribute>
                     <attribute default="0">quiqqer.settings.gallery.titleClickable</attribute>
                     <attribute default="20">quiqqer.settings.gallery.max</attribute>
-                    <attribute default="e_date DESC">quiqqer.settings.gallery.sort</attribute>
+                    <attribute default="mediaFolder">quiqqer.settings.gallery.sort</attribute>
                     <attribute default="bottom">quiqqer.settings.gallery.paginationPosition</attribute>
                 </attributes>
 
@@ -154,6 +157,9 @@
                                 <text>
                                     <locale group="quiqqer/gallery" var="quiqqer.gallery.settings.sort"/>
                                 </text>
+                                <option value="mediaFolder">
+                                    <locale group="quiqqer/gallery" var="quiqqer.gallery.settings.sort.mediaFolder"/>
+                                </option>
                                 <option value="title DESC">
                                     <locale group="quiqqer/gallery" var="quiqqer.gallery.settings.sort.titleDESC"/>
                                 </option>
@@ -219,7 +225,7 @@
                 <!-- extra attributes -->
                 <attributes>
                     <attribute>quiqqer.settings.gallery.folderId</attribute>
-                    <attribute default="e_date DESC">quiqqer.settings.gallery.sort</attribute>
+                    <attribute default="mediaFolder">quiqqer.settings.gallery.sort</attribute>
                 </attributes>
 
                 <!-- list settings -->
@@ -241,6 +247,9 @@
                                 <text>
                                     <locale group="quiqqer/gallery" var="quiqqer.gallery.settings.sort"/>
                                 </text>
+                                <option value="mediaFolder">
+                                    <locale group="quiqqer/gallery" var="quiqqer.gallery.settings.sort.mediaFolder"/>
+                                </option>
                                 <option value="title DESC">
                                     <locale group="quiqqer/gallery" var="quiqqer.gallery.settings.sort.titleDESC"/>
                                 </option>

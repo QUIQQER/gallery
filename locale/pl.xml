@@ -380,6 +380,9 @@
             <locale name="quiqqer.gallery.settings.sort">
 <pl><![CDATA[Sortowanie obrazów]]></pl>
             </locale>
+            <locale name="quiqqer.gallery.settings.sort.mediaFolder" context="administration">
+<pl><![CDATA[Użyj kolejności z folderu multimediów]]></pl>
+            </locale>
             <locale name="quiqqer.gallery.settings.sort.titleDESC">
 <pl><![CDATA[Tytuł malejąco]]></pl>
             </locale>

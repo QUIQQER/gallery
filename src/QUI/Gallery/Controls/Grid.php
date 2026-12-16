@@ -65,6 +65,7 @@ class Grid extends QUI\Control
         $max = $this->getAttribute('max');
 
         switch ($this->getAttribute('order')) {
+            case 'mediaFolder':
             case 'title DESC':
             case 'title ASC':
             case 'name DESC':

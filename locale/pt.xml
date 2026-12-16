@@ -376,6 +376,9 @@
             <locale name="quiqqer.gallery.settings.sort">
 <pt><![CDATA[Ordenação das imagens]]></pt>
             </locale>
+            <locale name="quiqqer.gallery.settings.sort.mediaFolder" context="administration">
+<pt><![CDATA[Usar a ordenação da pasta de mídia]]></pt>
+            </locale>
             <locale name="quiqqer.gallery.settings.sort.titleDESC">
 <pt><![CDATA[Título por ordem decrescente]]></pt>
             </locale>
