@@ -4,7 +4,7 @@
 define('package/quiqqer/gallery/bin/utils/ZoomImages', function () {
     "use strict";
 
-    const imageList = {};
+    const galleryEntries = new WeakMap();
     let galleryCounter = 0;
 
     const createGalleryId = () => {
@@ -41,6 +41,57 @@ define('package/quiqqer/gallery/bin/utils/ZoomImages', function () {
 
     const getImageSource = (image) => {
         return getAttribute(image, "data-src") || getAttribute(image, "src") || "";
+    };
+
+    const parseImageUrl = value => {
+        try {
+            return new URL(value, document.baseURI);
+        } catch {
+            return null;
+        }
+    };
+
+    // Preserve the reflection variant while comparing different sizes of the same image.
+    const webpMediaPath = url => url.pathname.replace(
+        /__\d+(?:x\d+)?(_reflection)?(?=\.webp$)/i,
+        (_, reflection) => reflection ? "__reflection" : ""
+    );
+
+    const getZoomWebP = (image, zoomSrc) => {
+        if (!zoomSrc || image.parentElement?.localName !== "picture") {
+            return null;
+        }
+
+        const zoom = parseImageUrl(zoomSrc);
+        if (!zoom || !/\.(?:jpe?g|png)$/i.test(zoom.pathname)) {
+            return null;
+        }
+
+        zoom.pathname = zoom.pathname.replace(/\.(?:jpe?g|png)$/i, ".webp");
+        const zoomPath = webpMediaPath(zoom);
+        const media = [];
+        for (const source of image.parentElement.querySelectorAll(':scope > source[type="image/webp"]')) {
+            const matches = source.srcset.split(",").some(candidate => {
+                const url = parseImageUrl(candidate.trim().split(/\s+/)[0]);
+                return url && url.origin === zoom.origin && webpMediaPath(url) === zoomPath;
+            });
+
+            if (matches) {
+                if (!source.media) {
+                    return {src: zoom.href, media: ""};
+                }
+                media.push(source.media);
+            }
+        }
+
+        return media.length ? {src: zoom.href, media: media.join(", ")} : null;
+    };
+
+    // The popup expects HTML, while zoom attributes contain plain text.
+    const getCaptionHtml = (image, attribute) => {
+        const caption = document.createElement("span");
+        caption.textContent = getAttribute(image, attribute) || "";
+        return caption.innerHTML;
     };
 
     const getZoomImages = (parent) => {
@@ -89,23 +140,27 @@ define('package/quiqqer/gallery/bin/utils/ZoomImages', function () {
             }
 
             const galleryId = createGalleryId();
-            const imageData = images.map((image) => {
+            const imageData = [];
+            images.forEach((image, index) => {
                 image.style.cursor = "pointer";
                 setAttribute(image, "data-gallery-id", galleryId);
+                galleryEntries.set(image, {images: imageData, current: index});
 
                 image.addEventListener("click", (event) => {
                     stopEvent(event);
                     api.imageClick(image);
                 });
 
-                return {
+                const zoomSrc = getAttribute(image, "data-src") ? null : getAttribute(image, "data-zoom-src");
+                imageData.push({
                     src: getImageSource(image),
-                    title: getAttribute(image, "title") || "",
-                    short: ""
-                };
+                    zoomSrc,
+                    webp: getZoomWebP(image, zoomSrc),
+                    alt: getAttribute(image, "alt") || "",
+                    title: getCaptionHtml(image, "title"),
+                    short: getCaptionHtml(image, "data-zoom-description")
+                });
             });
-
-            imageList[galleryId] = imageData;
         },
 
         /**
@@ -114,9 +169,9 @@ define('package/quiqqer/gallery/bin/utils/ZoomImages', function () {
          * @param {HTMLElement} image
          */
         imageClick(image) {
-            const galleryId = getAttribute(image, "data-gallery-id");
+            const entry = galleryEntries.get(image);
 
-            if (!galleryId || typeof imageList[galleryId] === "undefined") {
+            if (!entry) {
                 return;
             }
 
@@ -124,8 +179,8 @@ define('package/quiqqer/gallery/bin/utils/ZoomImages', function () {
                 'package/quiqqer/gallery/bin/controls/Popup'
             ], function (ImagePopup) {
                 new ImagePopup({
-                    images: imageList[galleryId],
-                    current: getImageSource(image)
+                    images: entry.images,
+                    current: entry.current
                 }).open();
             });
         }

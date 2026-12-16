@@ -91,6 +91,7 @@ packages/quiqqer/gallery/src/QUI/Gallery/Controls/Logo/Slider.php:84'
         $MoreLink = null;
 
         switch ($this->getAttribute('order')) {
+            case 'mediaFolder':
             case 'title DESC':
             case 'title ASC':
             case 'name DESC':

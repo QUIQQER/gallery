@@ -48,6 +48,16 @@
     outline: none;
 }
 
+.content-message-error.qui-gallery-popup-image-error {
+    position: absolute;
+    inset: 0;
+    margin: auto;
+    box-sizing: border-box;
+    width: fit-content;
+    max-width: calc(100% - 2rem);
+    height: fit-content;
+}
+
 .qui-gallery-popup-image-preview-header {
     color: #fff;
     font-weight: bold;
