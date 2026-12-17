@@ -37,6 +37,7 @@ define('package/quiqqer/gallery/bin/controls/Popup', [
             zIndex: 1000,
             current: false,
             buttons: false,
+            titleCloseButton: false,
             touch: true
         },
 
@@ -69,9 +70,28 @@ define('package/quiqqer/gallery/bin/controls/Popup', [
 
             this.addEvents({
                 onOpen: this.$onOpen,
+                onCloseBegin: () => {
+                    // Ignore pending image loads and input during the closing animation.
+                    this.__$current = false;
+                    this.$Elm.inert = true;
+                    this.$Touch?.destroy();
+                    window.removeEventListener('keyup', this.$keyup);
+                    window.removeEventListener('popstate', this.$onPopState);
+                },
                 onClose: this.$onClose,
                 onResize: this.$__resize
             });
+        },
+
+        create: function () {
+            const dialog = this.parent();
+            dialog.classList.add('qui-gallery-popup');
+
+            if (!this.getAttribute('title')) {
+                dialog.setAttribute('aria-label', QUILocale.get('quiqqer/gallery', 'popup.name'));
+            }
+
+            return dialog;
         },
 
         /**
@@ -121,7 +141,7 @@ define('package/quiqqer/gallery/bin/controls/Popup', [
             const Elm = this.getElm();
             const images = this.getAttribute('images');
 
-            Elm.querySelectorAll('.qui-window-popup-buttons').forEach((Button) => Button.remove());
+            this.$Buttons.remove();
 
             this.$__mobile = (QUI.getWindowSize().x < 767);
 
@@ -130,51 +150,43 @@ define('package/quiqqer/gallery/bin/controls/Popup', [
             this.$ButtonCnr.innerHTML = template;
             this.getElm().appendChild(this.$ButtonCnr);
 
-            this.$ButtonText = this.$ButtonCnr.querySelector(
-                '.qui-gallery-popup-buttons-text'
-            );
+            this.$ButtonText = this.$ButtonCnr.querySelector('[data-name="caption"]');
+            this.$ButtonPrev = this.$ButtonCnr.querySelector('[data-name="previous"]');
+            this.$ButtonNext = this.$ButtonCnr.querySelector('[data-name="next"]');
+            this.$Stats = this.$ButtonCnr.querySelector('[data-name="position"]');
 
-            this.$ButtonPrev = this.$ButtonCnr.querySelector(
-                '.qui-gallery-popup-buttons-prev'
-            );
+            const multiple = images.length > 1;
 
-            this.$ButtonNext = this.$ButtonCnr.querySelector(
-                '.qui-gallery-popup-buttons-next'
-            );
+            if (multiple) {
+                // Keep the permanent controls in the tab order, not the duplicate overlay arrows.
+                const bindArrow = (button, overlayClass, action) => {
+                    button.setAttribute('aria-label', QUILocale.get('quiqqer/gallery', 'popup.' + button.dataset.name));
+                    button.addEventListener('click', action);
 
-            this.$Stats = this.$ButtonCnr.querySelector(
-                '.qui-gallery-popup-stats'
-            );
+                    const overlay = button.cloneNode(true);
+                    overlay.className = overlayClass;
+                    overlay.tabIndex = -1;
+                    overlay.addEventListener('click', action);
+                    Elm.append(overlay);
+                    return overlay;
+                };
 
-            this.$Prev = document.createElement('div');
-            this.$Prev.innerHTML = '<span class="fa fa-chevron-left"></span>';
-            this.$Prev.className = 'qui-gallery-popup-imagePrev';
-            this.$Prev.addEventListener('click', this.showPrevImage);
-            Elm.appendChild(this.$Prev);
-
-            this.$Next = document.createElement('div');
-            this.$Next.innerHTML = '<span class="fa fa-chevron-right"></span>';
-            this.$Next.className = 'qui-gallery-popup-imageNext';
-            this.$Next.addEventListener('click', this.showNextImage);
-            Elm.appendChild(this.$Next);
-
-
-            if (Array.isArray(images) && images.length <= 1) {
-                this.$Prev.setStyle('display', 'none');
-                this.$Next.setStyle('display', 'none');
-                this.$ButtonPrev.setStyle('display', 'none');
-                this.$ButtonNext.setStyle('display', 'none');
-
+                this.$Prev = bindArrow(this.$ButtonPrev, 'qui-gallery-popup-imagePrev', this.showPrevImage);
+                this.$Next = bindArrow(this.$ButtonNext, 'qui-gallery-popup-imageNext', this.showNextImage);
+            } else {
+                this.$ButtonPrev.remove();
+                this.$ButtonNext.remove();
                 this.$ButtonText.setStyle('width', 'calc(100% - 100px)');
             }
 
-
-            const Close = document.createElement('div');
-            Close.className = 'fa fa-close qui-gallery-popup-close';
-            Close.addEventListener('click', () => {
-                this.close();
-            });
-            Elm.appendChild(Close);
+            const Close = document.createElement('button');
+            Close.type = 'button';
+            Close.className = 'qui-gallery-popup-close';
+            Close.setAttribute('aria-label', QUILocale.get('quiqqer/core', 'close'));
+            Close.innerHTML = '<span class="fa fa-close" aria-hidden="true"></span>';
+            Close.addEventListener('click', () => this.close());
+            Elm.append(Close);
+            Close.focus({preventScroll: true});
 
             Content.setStyles({
                 height: null,
@@ -192,11 +204,6 @@ define('package/quiqqer/gallery/bin/controls/Popup', [
                 });
             }
 
-            Elm.setStyles({
-                boxShadow: '0 0 0 10px #fff, 0 10px 60px 10px rgba(8, 11, 19, 0.55)',
-                outline: 'none'
-            });
-
             this.Background.setAttribute('styles', {
                 zIndex: this.getAttribute('zIndex')
             });
@@ -207,16 +214,10 @@ define('package/quiqqer/gallery/bin/controls/Popup', [
                 zIndex: this.getAttribute('zIndex') + 1
             });
 
-            // events
-            this.$ButtonPrev.addEventListener('click', this.showPrevImage);
-
-            this.$ButtonNext.addEventListener('click', this.showNextImage);
-
             this.$isOpen = true;
 
-
             // touch events
-            if (this.getAttribute('touch')) {
+            if (multiple && this.getAttribute('touch')) {
                 this.$Touch = new Hammer(this.$Content);
 
                 this.$Touch.on('swipe', (ev) => {
@@ -232,9 +233,7 @@ define('package/quiqqer/gallery/bin/controls/Popup', [
             }
 
             if (this.$__mobile) {
-                this.$Content.setStyle('background', '#000');
                 this.$Content.setStyle('padding', '60px 0');
-                this.Loader.getElm().setStyle('background', '#000');
 
                 this.getElm().appendChild(this.$ButtonText);
 
@@ -244,11 +243,11 @@ define('package/quiqqer/gallery/bin/controls/Popup', [
                     width: 'calc(100% - 40px)'
                 });
 
-                this.$ButtonPrev.parentNode.insertBefore(this.$Stats, this.$ButtonPrev.nextSibling);
+                if (multiple) {
+                    this.$ButtonPrev.after(this.$Stats);
+                }
 
-                this.$Stats.setStyles({
-                    width: 'calc(100% - 200px)'
-                });
+                this.$Stats.style.width = multiple ? 'calc(100% - 200px)' : '100%';
             }
 
             // bind keys
@@ -267,47 +266,15 @@ define('package/quiqqer/gallery/bin/controls/Popup', [
          */
         $onClose: function () {
             this.$isOpen = false;
-            this.__$current = false;
-
-            if (this.$ButtonCnr) {
-                this.$ButtonCnr.remove();
-            }
-
-            if (this.$Image) {
-                (this.$Image.closest('picture') || this.$Image).remove();
-                this.$Image = null;
-            }
-
-            if (this.$Stats) {
-                this.$Stats.remove();
-            }
-
-            if (this.$Prev) {
-                this.$Prev.remove();
-            }
-
-            if (this.$Next) {
-                this.$Next.remove();
-            }
-
-            if (this.$ButtonCnr) {
-                this.$ButtonCnr.remove();
-            }
-
-            if (this.$ButtonText) {
-                this.$ButtonText.remove();
-            }
-
-            if (this.$ButtonPrev) {
-                this.$ButtonPrev.remove();
-            }
-
-            if (this.$ButtonNext) {
-                this.$ButtonNext.remove();
-            }
-
-            window.removeEventListener('keyup', this.$keyup);
-            window.removeEventListener('popstate', this.$onPopState);
+            this.$Image = null;
+            this.$Touch = null;
+            this.$ButtonCnr = null;
+            this.$ButtonText = null;
+            this.$ButtonPrev = null;
+            this.$ButtonNext = null;
+            this.$Stats = null;
+            this.$Prev = null;
+            this.$Next = null;
         },
 
         /**
@@ -369,6 +336,7 @@ define('package/quiqqer/gallery/bin/controls/Popup', [
             const image = document.createElement('img');
             image.className = 'qui-gallery-popup-image-preview';
             image.alt = imageData.alt || '';
+            image.draggable = false; // Let Hammer handle swipes starting on the image.
             image.dataset.src = originalSource;
             image.style.opacity = 0;
             this.$Image = image;
@@ -380,7 +348,10 @@ define('package/quiqqer/gallery/bin/controls/Popup', [
                 '<div class="qui-gallery-popup-image-preview-text default-content">' +
                 short +
                 '</div>';
-            this.$Stats.textContent = childIndex + ' von ' + childLength; // #locale
+            this.$Stats.textContent = QUILocale.get('quiqqer/gallery', 'popup.position', {
+                number: childIndex,
+                total: childLength
+            });
 
             image.addEventListener('load', () => {
                 if (this.$Image !== image || this.__$current !== sourceOrIndex) {
@@ -622,6 +593,15 @@ define('package/quiqqer/gallery/bin/controls/Popup', [
          * @param {DOMEvent} event
          */
         $keyup: function (event) {
+            if (event.key === 'esc' || event.key === 'Escape') {
+                this.close();
+                return;
+            }
+
+            if (this.getAttribute('images').length <= 1) {
+                return;
+            }
+
             if (event.key === 'left' || event.key === 'ArrowLeft') {
                 this.showPrevImage();
                 return;
@@ -629,10 +609,6 @@ define('package/quiqqer/gallery/bin/controls/Popup', [
 
             if (event.key === 'right' || event.key === 'ArrowRight') {
                 this.showNextImage();
-            }
-
-            if (event.key === 'esc' || event.key === 'Escape') {
-                this.close();
             }
         },
 

@@ -436,7 +436,19 @@
             <locale name="quiqqer/gallery:types/gallery-component.title" context="administration">
 <es><![CDATA[QUIQQER - Tipo de galería: "Efectos"]]></es>
             </locale>
-            <locale name="popup.imageLoadError" datatype="js" context="frontend">
+            <locale name="popup.name" context="frontend">
+<es><![CDATA[Galería de imágenes]]></es>
+            </locale>
+            <locale name="popup.previous" context="frontend">
+<es><![CDATA[Imagen anterior]]></es>
+            </locale>
+            <locale name="popup.next" context="frontend">
+<es><![CDATA[Imagen siguiente]]></es>
+            </locale>
+            <locale name="popup.position" context="frontend">
+<es><![CDATA[[number] de [total]]]></es>
+            </locale>
+            <locale name="popup.imageLoadError" context="frontend">
 <es><![CDATA[No se pudo cargar la imagen.]]></es>
             </locale>
             <locale name="quiqqer.gallery.slider.noImages" context="frontend">
