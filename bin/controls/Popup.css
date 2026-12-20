@@ -1,20 +1,56 @@
+.qui-window-popup.qui-gallery-popup {
+    --_gallery-surface: var(--qui-controls-windows-popup-bg, var(--qui-colors-modal, Canvas));
+    --_gallery-actions: var(--qui-controls-windows-popup-bg-actions, var(--qui-colors-modal-actions, var(--_gallery-surface)));
+
+    background-color: var(--_gallery-surface);
+    color: var(--qui-controls-windows-popup-color, var(--qui-colors-text, CanvasText));
+    outline: 10px solid var(--_gallery-surface);
+}
+
+/* Keep the controls above the QUI loader while a new image loads. */
+.qui-gallery-popup-image-buttons,
+.qui-gallery-popup-imagePrev,
+.qui-gallery-popup-imageNext,
+.qui-gallery-popup-close,
+.qui-window-popup > .qui-gallery-popup-buttons-text {
+    z-index: 11;
+}
 
 .qui-gallery-popup-image-buttons {
-    background: rgba(18, 21, 29, 0.85);
+    display: flex;
+    align-items: center;
+    background: var(--_gallery-actions);
+    background: color-mix(in srgb, var(--_gallery-actions) 90%, transparent);
     bottom: 0;
-    color: #fff;
     left: 0;
     height: 50px;
     position: absolute;
     width: 100%;
-    z-index: 1;
+}
+
+.qui-gallery-popup-buttons-prev,
+.qui-gallery-popup-buttons-next,
+.qui-gallery-popup-imagePrev,
+.qui-gallery-popup-imageNext,
+.qui-gallery-popup-close {
+    border: 0;
+    border-radius: 0;
+    padding: 0;
+    color: inherit;
+    background: transparent;
+}
+
+.qui-gallery-popup-buttons-prev:focus-visible,
+.qui-gallery-popup-buttons-next:focus-visible,
+.qui-gallery-popup-close:focus-visible {
+    outline: 3px solid currentColor;
+    outline-offset: -4px;
 }
 
 .qui-gallery-popup-buttons-prev,
 .qui-gallery-popup-buttons-next,
 .qui-gallery-popup-stats {
     cursor: pointer;
-    float: left;
     line-height: 50px;
     text-align: center;
     width: 100px;
@@ -26,8 +62,7 @@
 
 .qui-gallery-popup-buttons-prev:hover,
 .qui-gallery-popup-buttons-next:hover {
-    background: rgba(255, 255, 255, 0.25);
-    color: rgba(18, 21, 29, 0.85);
+    background: color-mix(in srgb, currentColor 12%, transparent);
 }
 
 .qui-gallery-popup-stats {
@@ -36,7 +71,6 @@
 }
 
 .qui-gallery-popup-buttons-text {
-    float: left;
     overflow: hidden;
     padding: 10px;
     width: calc(100% - 300px);
@@ -59,13 +93,11 @@
 }
 
 .qui-gallery-popup-image-preview-header {
-    color: #fff;
     font-weight: bold;
     text-align: left;
 }
 
 .qui-gallery-popup-image-preview-text {
-    color: #fff;
     text-align: left;
     font-size: 0.9rem;
 }
@@ -74,62 +106,55 @@
     margin-bottom: 0;
 }
 
-.qui-gallery-popup-imagePrev {
-    background: rgba(0, 0, 0, 0);
+.qui-gallery-popup-imagePrev,
+.qui-gallery-popup-imageNext {
     cursor: pointer;
     height: calc(100% - 50px);
-    left: 0;
     position: absolute;
     top: 0;
     width: 15%;
 }
 
+.qui-gallery-popup-imagePrev {
+    left: 0;
+}
+
 .qui-gallery-popup-imageNext {
-    background: rgba(0, 0, 0, 0);
-    cursor: pointer;
-    height: calc(100% - 50px);
-    position: absolute;
     right: 0;
-    top: 0;
-    width: 15%;
 }
 
 .qui-gallery-popup-imagePrev span,
 .qui-gallery-popup-imageNext span {
-    color: #fff;
+    background: var(--_gallery-surface);
+    border-radius: 50%;
     display: none;
     font-size: 26px;
-    line-height: 30px;
-    margin-top: -15px;
+    line-height: 40px;
+    left: 50%;
     position: absolute;
     text-align: center;
     top: 50%;
-    width: 100%;
+    transform: translate(-50%, -50%);
+    width: 40px;
 }
 
-.qui-gallery-popup-imageNext:hover,
-.qui-gallery-popup-imagePrev:hover {
-    background: rgba(0, 0, 0, 0.1);
-}
-
-.qui-gallery-popup-imagePrev:hover span,
-.qui-gallery-popup-imageNext:hover span {
+.qui-gallery-popup-imagePrev:is(:hover, :focus-visible) span,
+.qui-gallery-popup-imageNext:is(:hover, :focus-visible) span {
     display: inline;
 }
 
 .qui-gallery-popup-close {
-    background: #fff;
+    background: var(--_gallery-surface);
     border-bottom-left-radius: 40px;
-    -webkit-border-bottom-left-radius: 40px;
-    -moz-border-radius-bottomleft: 40px;
+    display: flex;
+    align-items: flex-start;
+    justify-content: flex-end;
     cursor: pointer;
     height: 40px;
-    line-height: 25px !important;
-    padding-right: 5px;
+    padding: 6px;
     position: absolute;
     right: 0;
     text-align: right;
     top: 0;
     width: 40px;
-    z-index: 1;
 }

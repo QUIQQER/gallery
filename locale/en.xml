@@ -441,7 +441,19 @@
             <locale name="quiqqer/gallery:types/gallery-component.title" context="administration">
 <en><![CDATA[QUIQQER - Gallery-Type: "Effects"]]></en>
             </locale>
-            <locale name="popup.imageLoadError" datatype="js" context="frontend">
+            <locale name="popup.name" context="frontend">
+<en><![CDATA[Image gallery]]></en>
+            </locale>
+            <locale name="popup.previous" context="frontend">
+<en><![CDATA[Previous image]]></en>
+            </locale>
+            <locale name="popup.next" context="frontend">
+<en><![CDATA[Next image]]></en>
+            </locale>
+            <locale name="popup.position" context="frontend">
+<en><![CDATA[[number] of [total]]]></en>
+            </locale>
+            <locale name="popup.imageLoadError" context="frontend">
 <en><![CDATA[The image could not be loaded.]]></en>
             </locale>
             <locale name="quiqqer.gallery.slider.noImages" context="frontend">
