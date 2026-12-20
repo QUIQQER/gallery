@@ -17,6 +17,8 @@
 }
 
 .qui-gallery-popup-image-buttons {
+    display: flex;
+    align-items: center;
     background: var(--_gallery-actions);
     background: color-mix(in srgb, var(--_gallery-actions) 90%, transparent);
     bottom: 0;
@@ -49,7 +51,6 @@
 .qui-gallery-popup-buttons-next,
 .qui-gallery-popup-stats {
     cursor: pointer;
-    float: left;
     line-height: 50px;
     text-align: center;
     width: 100px;
@@ -70,7 +71,6 @@
 }
 
 .qui-gallery-popup-buttons-text {
-    float: left;
     overflow: hidden;
     padding: 10px;
     width: calc(100% - 300px);

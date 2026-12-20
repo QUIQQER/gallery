@@ -58,10 +58,25 @@ class EventHandler
             return;
         }
 
-        if (str_starts_with($zoomSrc, $cachePrefix) && substr_count($html, '<img ') === 1) {
-            // Preserve the picture markup and sources supplied by other media listeners.
-            $html = str_replace('<img ', '<img data-zoom-src="' . htmlspecialchars($zoomSrc, ENT_QUOTES) . '" ', $html);
+        if (!str_starts_with($zoomSrc, $cachePrefix) || substr_count($html, '<img ') !== 1) {
+            return;
         }
+
+        $attributes = 'data-zoom-src="' . htmlspecialchars($zoomSrc, ENT_QUOTES) . '"';
+
+        // An explicitly empty attribute hides the media description.
+        if (!$img->hasAttribute('data-zoom-description')) {
+            $description = strip_tags($image->getShort());
+            $description = trim(html_entity_decode($description, ENT_QUOTES | ENT_HTML5, 'UTF-8'));
+
+            if ($description !== '') {
+                $escaped = htmlspecialchars($description, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+                $attributes .= ' data-zoom-description="' . $escaped . '"';
+            }
+        }
+
+        // Preserve the picture markup and sources supplied by other media listeners.
+        $html = str_replace('<img ', '<img ' . $attributes . ' ', $html);
     }
 
     /**
